@@ -5,15 +5,17 @@ The Flex Frontend is responsible for lexical analysis and parsing of the Flex so
 
 ## Language Structure
 Flex follows a function-centric structure:
-- **Function Definitions**: All code must reside within functions declared using the `fn <name> = <expression>` syntax.
-- **Entry Point**: A `main` function is required for the program to be executable by the VM.
+- **Function Definitions**: Code resides within functions declared using `fn <name>(<type> <arg1>, ...) = <expression>`. Optional parentheses are supported for zero-argument functions.
+- **Entry Point**: A `main` function is required for the program to be executable by the VM, and it must have exactly one argument: `num init`.
+- **Function Calls**: Classical syntax is used for function invocations (e.g., `func(arg1, arg2)`).
 
 ## AST (Abstract Syntax Tree)
 The parser transforms raw source code into a structured AST defined in `src/AST.hs`:
-- **Program**: A simplified list of `Fn` (Function) definitions. Top-level expressions have been removed to enforce structural consistency.
+- **Program**: A simplified list of `Fn` (Function) definitions.
+- **Fn**: Represents a function definition, containing a name, a list of `Arg` (arguments), and a body `Expr`.
 - **Stmt**: Statements within code blocks (Variable Definitions, Redefinitions).
-- **Expr**: Expressions including arithmetic operations (`Add`, `Sub`, `Mul`, `Div`, `Pow`), variable access, and code blocks.
-- **Data Types**: The language utilizes a unified `num` type, internally represented as a double-precision floating-point number.
+- **Expr**: Expressions including arithmetic operations (`Add`, `Sub`, `Mul`, `Div`, `Pow`), variable access (`EVar`), function calls (`ECall`), and code blocks.
+- **Data Types**: The language utilizes a unified `num` type.
 
 ## Data Exchange
 ... (rest of the file remains the same)

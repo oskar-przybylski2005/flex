@@ -8,9 +8,12 @@ enum MNEMONIC {
     SUB,
     MUL,
     DIV,
-		POW,
+	POW,
     LOAD,
     STORE,
+    ARG,
+    CALL,
+    RET,
     INVALID
 };
 

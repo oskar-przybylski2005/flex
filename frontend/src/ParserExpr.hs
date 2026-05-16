@@ -19,9 +19,16 @@ term :: Parser Expr
 term = parens parseExpr 
    <|> parseBlock
    <|> lexeme (ENum <$> number)
+   <|> try parseCall
    <|> EVar <$> readSymbol
   where
     number = try L.float <|> L.decimal
+
+parseCall :: Parser Expr
+parseCall = do
+    name <- readSymbol
+    args <- parens (parseExpr `sepBy` symbol ",")
+    return $ ECall name args
 
 parseBlock :: Parser Expr
 parseBlock = do
@@ -49,9 +56,6 @@ parseStmt = (
       n <- readSymbol
       void $ symbol "="
       SVarRedef n <$> parseExpr
-
-parens :: Parser a -> Parser a
-parens = between (symbol "(") (symbol ")")
 
 table :: [[Operator Parser Expr]]
 table =

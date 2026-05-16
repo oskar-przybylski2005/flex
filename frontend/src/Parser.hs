@@ -22,9 +22,17 @@ parseFn :: Parser Fn
 parseFn = do
 	void $ symbol "fn"
 	name <- readSymbol
+	args <- parens (parseArg `sepBy` symbol ",") <|> return []
 	void $ symbol "="
 	body <- parseExpr
-	return $ Fn name body
+	void $ optional $ symbol ";"
+	return $ Fn name args body
+
+parseArg :: Parser Arg
+parseArg = do
+	typeName <- readSymbol
+	argName <- readSymbol
+	return $ Arg typeName argName
 
 
 

@@ -3,6 +3,7 @@
 module AST (
 	Program,
 	Fn(..),
+	Arg(..),
 	Expr(..),
 	BinOp(..),
 	Stmt(..)
@@ -14,7 +15,10 @@ import Data.Aeson (ToJSON)
 
 type Program = [Fn]
 
-data Fn = Fn Text Expr
+data Arg = Arg Text Text -- type name
+    deriving (Show, Eq, Generic, ToJSON)
+
+data Fn = Fn Text [Arg] Expr
     deriving (Show, Eq, Generic, ToJSON)
 
 data BinOp
@@ -34,6 +38,7 @@ data Stmt
 data Expr 
 	= ENum Float
 	| EVar Text
+	| ECall Text [Expr]
 	| EBlock [Stmt] Expr
 	| EBinOp BinOp Expr Expr
     deriving (Show, Eq, Generic, ToJSON)

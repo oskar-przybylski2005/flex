@@ -12,13 +12,19 @@ using namespace std;
 
 int main(int argc, char** argv) {
     if (argc < 2) {
-        cerr << "Usage: " << argv[0] << " <binary.bfx> [--debug]" << endl;
+        cerr << "Usage: " << argv[0] << " <binary.bfx> [--debug] [--init <val>]" << endl;
         return 1;
     }
 
     bool debug_mode = false;
-    if (argc >= 3 && string(argv[2]) == "--debug") {
-        debug_mode = true;
+    double init_val = 0.0;
+    for (int i = 1; i < argc; ++i) {
+        if (string(argv[i]) == "--debug") {
+            debug_mode = true;
+        }
+        if (string(argv[i]) == "--init" && i + 1 < argc) {
+            init_val = stod(argv[i+1]);
+        }
     }
 
     try {
@@ -33,7 +39,7 @@ int main(int argc, char** argv) {
 						cerr << "vm was compiled without debugger support" << endl;
 #endif
         } else {
-            vm.run();
+            vm.run(init_val);
         }
     } catch (const std::exception& e) {
         cerr << "VM Error: " << e.what() << endl;

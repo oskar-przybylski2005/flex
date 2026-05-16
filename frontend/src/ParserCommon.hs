@@ -1,7 +1,7 @@
 module ParserCommon (
   ParserError(..),
 	Parser,
-	sc, lexeme, symbol, readSymbol
+	sc, lexeme, symbol, readSymbol, parens
 ) where
 
 import Data.Void
@@ -14,6 +14,9 @@ import qualified Text.Megaparsec.Char.Lexer as L
 type Parser = Parsec Void Text
 newtype ParserError = ParserError String
     deriving (Show, Eq)
+
+parens :: Parser a -> Parser a
+parens = between (symbol "(") (symbol ")")
 
 sc :: Parser ()
 sc = L.space

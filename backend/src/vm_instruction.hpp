@@ -12,6 +12,9 @@ enum MNEMONIC {
 	POW,
 	LOAD,
 	STORE,
+  ARG,
+  CALL,
+  RET,
 	INVALID
 };
 
@@ -24,7 +27,10 @@ NLOHMANN_JSON_SERIALIZE_ENUM( MNEMONIC, {
     {DIV, "Div"},
     {POW, "Pow"},
     {LOAD, "Load"},
-		{STORE, "Store"}
+		{STORE, "Store"},
+    {ARG, "ARG"},
+    {CALL, "CALL"},
+    {RET, "RET"}
 })
 
 typedef struct {
