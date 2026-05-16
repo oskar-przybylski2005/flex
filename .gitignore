@@ -1,0 +1,16 @@
+# Build artifacts
+dist/
+dist-newstyle/
+backend/dist/
+vm/dist/
+*.o
+
+# Output and intermediate files
+out.bfx
+*.fx
+ast_*.json
+frontend/ast_*.json
+
+# OS files
+.DS_Store
+Thumbs.db
