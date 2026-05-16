@@ -6,8 +6,9 @@ Flex is a lightweight, expression-oriented programming language designed for hig
 ### Key Features
 - **Unified Numeric Type**: All numeric values are `num` (64-bit floating-point).
 - **Arithmetic Operations**: Support for Addition (`+`), Subtraction (`-`), Multiplication (`*`), Division (`/`), and Power (`^`).
+- **Function-Based Structure**: Programs are collections of functions; top-level code must be wrapped in a function (usually `main`).
 - **Scoped Blocks**: Expressions can be grouped in blocks `{}` with local variable definitions.
-- **Variable Management**: Support for variable declaration, definition, and redefinition.
+- **Variable Management**: Support for variable declaration, definition, and redefinition with compile-time validation.
 
 ## Toolchain Pipeline
 The Flex toolchain consists of three distinct stages:

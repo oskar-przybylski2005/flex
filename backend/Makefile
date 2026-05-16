@@ -1,5 +1,5 @@
 CXX = clang++
-CXXFLAGS = -std=c++17 -Wall -Wextra -Isrc -Iexternal
+CXXFLAGS = -std=c++20 -Wall -Wextra -Isrc -Iexternal
 BUILD_DIR = dist
 OBJ_DIR = $(BUILD_DIR)/obj
 SRC_DIR = src

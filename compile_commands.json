@@ -1,0 +1,35 @@
+[
+  {
+    "file": "src/main.cpp",
+    "arguments": [
+      "/usr/bin/clang++",
+      "-std=c++20",
+      "-Wall",
+      "-Wextra",
+      "-Isrc",
+      "-Iexternal",
+      "-c",
+      "src/main.cpp",
+      "-o",
+      "dist/obj/main.o"
+    ],
+    "directory": "/home/oskar/flex/backend",
+    "output": "dist/obj/main.o"
+  },
+  {
+    "file": "src/main.cpp",
+    "arguments": [
+      "/usr/bin/clang++",
+      "-std=c++17",
+      "-Wall",
+      "-Wextra",
+      "-Isrc",
+      "-c",
+      "src/main.cpp",
+      "-o",
+      "dist/obj/main.o"
+    ],
+    "directory": "/home/oskar/flex/vm",
+    "output": "dist/obj/main.o"
+  }
+]

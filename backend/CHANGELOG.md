@@ -5,13 +5,23 @@ The Backend consumes the intermediate AST in JSON format and compiles it into a 
 
 ## Key Components
 ### Symbol Management
-- **String Pool**: An array of unique strings used for variable names. Strings are stored as null-terminated (`\0`) byte sequences. The compiler assigns a 1-byte index to each unique symbol.
-- **Constant Pool**: An array of unique double-precision floating-point numbers. Literals in the source code are extracted and stored here to maintain precision and minimize bytecode size.
+- **Generic Pool System**: Replaced manual vector management with a generic `Pool<T>` template. This unified system handles both strings and constants, providing deduplication and 1-byte ID mapping using `unordered_map` for O(1) lookups.
+- **String Pool**: Stores unique variable names as null-terminated (`\0`) byte sequences.
+- **Constant Pool**: Stores unique double-precision floating-point numbers.
+
+### Semantic Analysis
+- **Variable Validation**: The compiler now tracks defined variables using an `unordered_set`. It performs semantic checks to ensure variables are defined before use or redefinition, throwing a `runtime_error` on violations.
+- **Function Entry Point**: Specifically searches for a function named `main` as the primary entry point.
+
+### Implementation Details
+- **C++20**: The codebase has been updated to the C++20 standard, utilizing modern features like `std::unordered_map::contains` for cleaner lookups.
+- **Simplified JSON Parsing**: Optimized AST traversal by simplifying the JSON structure handling.
 
 ### Instruction Generation
-The compiler performs a recursive descent over the AST expressions. It targets a register-based architecture with 256 available registers (`r0`-`r255`). The compiler specifically searches for a function named `main` as the primary entry point for execution.
+The compiler performs a recursive descent over the AST expressions. It targets a register-based architecture with 256 available registers (`r0`-`r255`).
 
 ## Binary Format (.bfx)
+... (rest of the file remains the same)
 The output is a structured binary file consisting of three main sections:
 1. **Header**: Three 32-bit unsigned integers (`uint32_t`) representing offsets to:
    - `code_offset`: Start of the instruction stream.

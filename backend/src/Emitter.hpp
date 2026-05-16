@@ -1,11 +1,10 @@
 #pragma once
 
 #include "vm_instruction.hpp"
-#include "json.hpp"
 #include <cstdio>
 #include <stdexcept>
-#include <vector>
 #include <string>
+#include <vector>
 
 using namespace std;
 
@@ -15,7 +14,8 @@ public:
 
   void emit(vm_instruction instr) { emit_list.push_back(instr); }
 
-  void print_debug(const vector<string> &string_pool, const vector<double> &constant_pool) {
+  void print_debug(vector<string>& string_pool, vector<double>& constant_pool) {
+
     printf("--- STRING POOL ---\n");
     for (size_t i = 0; i < string_pool.size(); i++) {
       printf("[%zu]: %s\n", i, string_pool[i].c_str());
@@ -28,14 +28,15 @@ public:
     }
     printf("\n");
 
-    printf( "MNEMONIC\tOPERAND1\tOPERAND2\n");
-    printf( "-----------------------------------------------\n");
+    printf("MNEMONIC\tOPERAND1\tOPERAND2\n");
+    printf("-----------------------------------------------\n");
     for (size_t i = 0; i < emit_list.size(); i++) {
       vm_instruction instr = emit_list.at(i);
-			nlohmann::json j = (MNEMONIC)instr.mnemonic;
+      nlohmann::json j = (MNEMONIC)instr.mnemonic;
       string mnemonic = j.get<string>();
 
-      printf( "%s\t\t%d\t\t%d", mnemonic.c_str(), instr.operand1, instr.operand2);
+      printf("%s\t\t%d\t\t%d", mnemonic.c_str(), instr.operand1,
+             instr.operand2);
 
       if (instr.mnemonic == MOV) {
         if (instr.operand2 < constant_pool.size()) {
@@ -43,23 +44,26 @@ public:
         }
       } else if (instr.mnemonic == LOAD || instr.mnemonic == STORE) {
         if (instr.operand2 < string_pool.size()) {
-          printf( " \t; variable: %s", string_pool[instr.operand2].c_str());
+          printf(" \t; variable: %s", string_pool[instr.operand2].c_str());
         }
       }
-      printf( "\n");
+      printf("\n");
     }
   }
 
-  void write(const vector<string> &string_pool, const vector<double> &constant_pool) {
+  void write(vector<string>& string_pool, vector<double>& constant_pool) {
+
     FILE *output = fopen("out.bfx", "wb");
-    if (!output) throw runtime_error("Cannot open out.bfx!");
+    if (!output)
+      throw runtime_error("Cannot open out.bfx!");
 
     uint32_t header_size = sizeof(uint32_t) * 3;
     uint32_t code_offset = header_size;
     uint32_t pool_offset = code_offset + emit_list.size() * 3;
-    
+
     uint32_t const_offset = pool_offset;
-    for(const string& s : string_pool) const_offset += (s.length() + 1);
+    for (const string &s : string_pool)
+      const_offset += (s.length() + 1);
 
     fwrite(&code_offset, sizeof(uint32_t), 1, output);
     fwrite(&pool_offset, sizeof(uint32_t), 1, output);

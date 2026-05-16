@@ -2,7 +2,6 @@
 {-# LANGUAGE DeriveAnyClass #-}
 module AST (
 	Program,
-	HLDeclaration(..),
 	Fn(..),
 	Expr(..),
 	BinOp(..),
@@ -13,12 +12,7 @@ import Data.Text (Text)
 import GHC.Generics (Generic)
 import Data.Aeson (ToJSON)
 
-type Program = [HLDeclaration]
-
-data HLDeclaration 
-	= HLFn Fn
-	| HLExp Expr
-    deriving (Show, Eq, Generic, ToJSON)
+type Program = [Fn]
 
 data Fn = Fn Text Expr
     deriving (Show, Eq, Generic, ToJSON)

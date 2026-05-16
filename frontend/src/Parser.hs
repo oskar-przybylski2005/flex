@@ -13,14 +13,11 @@ import ParserCommon
 
 parseProgram :: Text -> Either ParserError Program
 parseProgram input = 
-    case runParser (sc *> many parseHL <* eof) "" input of
+    case runParser (sc *> many parseFn <* eof) "" input of
         Left bundle -> Left $ ParserError (errorBundlePretty bundle)
         Right p     -> Right p
 
 
-parseHL :: Parser HLDeclaration
-parseHL = HLFn  <$> parseFn <|>
-					HLExp <$> parseExpr 
 parseFn :: Parser Fn
 parseFn = do
 	void $ symbol "fn"
