@@ -9,6 +9,19 @@ Flex follows a function-centric structure:
 - **Entry Point**: A `main` function is required for the program to be executable by the VM, and it must have exactly one argument: `num init`.
 - **Function Calls**: Classical syntax is used for function invocations (e.g., `func(arg1, arg2)`).
 
+## Testing and Code Quality
+The frontend includes a comprehensive test suite implemented with **Hspec**.
+
+### Coverage
+- **Unit Tests**: Granular validation of internal parsers in `ParserExpr`, `Parser`, and `ParserCommon`.
+- **Expression Parsing**: Verification of operator precedence and associativity (notably fixing exponentiation to be right-associative).
+- **Program Integrity**: Integration tests for multi-function programs and comment handling.
+
+### Tooling
+- **Hspec Discovery**: Automatic test module detection.
+- **Cabal Integration**: Standardized `cabal test` workflow.
+- **Linting**: Significant cleanup of unused imports and code formatting.
+
 ## AST (Abstract Syntax Tree)
 The parser transforms raw source code into a structured AST defined in `src/AST.hs`:
 - **Program**: A simplified list of `Fn` (Function) definitions.

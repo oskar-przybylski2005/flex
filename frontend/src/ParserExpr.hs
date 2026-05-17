@@ -1,6 +1,10 @@
 {-# LANGUAGE OverloadedStrings #-}
 module ParserExpr (
-    parseExpr
+    parseExpr,
+    parseStmt,
+    parseBlock,
+    parseCall,
+    term
 ) where
 
 import Data.Text (Text)
@@ -40,11 +44,10 @@ parseBlock = do
 
 parseStmt :: Parser Stmt
 parseStmt = (
-	try varDef <|> 
-	try varDec <|> 
-	try varRedef
-	) 
-		<* optional (symbol ";")
+  try varDef <|> 
+  try varDec <|> 
+  try varRedef
+  ) <* optional (symbol ";")
   where
     varDef = do
       t <- readSymbol
@@ -59,12 +62,12 @@ parseStmt = (
 
 table :: [[Operator Parser Expr]]
 table =
-  [ [ binary "^" (EBinOp Pow)]
-	, [ binary "*" (EBinOp Mul)
+  [ [ InfixR (EBinOp Pow <$ symbol "^")]
+  , [ binary "*" (EBinOp Mul)
     , binary "/" (EBinOp Div)
     ]
   , [ binary "+" (EBinOp Add)
-		, binary "-" (EBinOp Sub)
+    , binary "-" (EBinOp Sub)
     ]
   ]
 

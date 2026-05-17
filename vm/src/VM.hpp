@@ -1,28 +1,18 @@
 #pragma once
 
 #include "vm_instruction.hpp"
+#include "structs.hpp"
 #include <cmath>
 #include <cstdint>
 #include <fstream>
 #include <iostream>
-#include <string>
-#include <unordered_map>
-#include <vector>
 #include <stack>
+#include <string>
+#include <vector>
 
 using namespace std;
 
-struct Frame {
-    vector<double> vregs;
-    unordered_map<string, double> variables;
-
-    Frame() : vregs(256, 0.0) {}
-};
-
-struct CallInfo {
-    size_t return_pc;
-    uint8_t target_reg;
-};
+extern Config global_config;
 
 class VM {
 public:
@@ -35,12 +25,12 @@ public:
     if (!file.is_open())
       throw runtime_error("Could not open binary file: " + filename);
 
-    uint32_t main_pc, code_offset, func_pool_offset, pool_offset, const_offset;
+    uint32_t main_pc, code_offset, func_pool_offset, string_pool_offset, const_pool_offset;
     file.read(reinterpret_cast<char *>(&main_pc), sizeof(uint32_t));
     file.read(reinterpret_cast<char *>(&code_offset), sizeof(uint32_t));
     file.read(reinterpret_cast<char *>(&func_pool_offset), sizeof(uint32_t));
-    file.read(reinterpret_cast<char *>(&pool_offset), sizeof(uint32_t));
-    file.read(reinterpret_cast<char *>(&const_offset), sizeof(uint32_t));
+    file.read(reinterpret_cast<char *>(&string_pool_offset), sizeof(uint32_t));
+    file.read(reinterpret_cast<char *>(&const_pool_offset), sizeof(uint32_t));
 
     // Instructions
     file.seekg(code_offset);
@@ -62,11 +52,11 @@ public:
     file.read(reinterpret_cast<char *>(function_pool.data()), num_funcs * sizeof(uint32_t));
 
     // String Pool
-    file.seekg(pool_offset);
+    file.seekg(string_pool_offset);
     string_pool.clear();
     string current_string;
     char ch;
-    while (file.tellg() < const_offset && file.get(ch)) {
+    while (file.tellg() < const_pool_offset && file.get(ch)) {
       if (ch == '\0') {
         string_pool.push_back(current_string);
         current_string.clear();
@@ -76,7 +66,7 @@ public:
     }
 
     // Constant Pool
-    file.seekg(const_offset);
+    file.seekg(const_pool_offset);
     constant_pool.clear();
     double d;
     while (file.read(reinterpret_cast<char *>(&d), sizeof(double))) {
@@ -94,14 +84,14 @@ public:
     execute(instructions[pc++]);
   }
 
-  double run(double init_val = 0.0) {
+  double run() {
     cout << "[VM] Loaded " << instructions.size() << " instructions." << endl;
     cout << "[VM] Loaded " << function_pool.size() << " functions." << endl;
     cout << "[VM] Loaded " << string_pool.size() << " symbols." << endl;
     cout << "[VM] Loaded " << constant_pool.size() << " constants." << endl;
     cout << "[VM] Starting execution..." << endl;
 
-    frames.back().variables["init"] = init_val;
+    frames.back().variables["init"] = global_config.init_value;
 
     while (!is_finished()) {
       step();
@@ -124,53 +114,57 @@ private:
   Frame pending_frame;
 
   void execute(vm_instruction instr) {
-    Frame& current_frame = frames.back();
+		Frame& current_frame = frames.back();
+		vector<double>& current_vregs = current_frame.vregs;
+		unordered_map<string, double>& current_variables = current_frame.variables;
+		uint8_t op1 = instr.operand1;
+		uint8_t op2 = instr.operand2;
 
     switch (instr.mnemonic) {
     case MOV:
-      if (instr.operand2 < constant_pool.size()) {
-        current_frame.vregs[instr.operand1] = constant_pool[instr.operand2];
+      if (op2 < constant_pool.size()) {
+        current_vregs[op1] = constant_pool[op2];
       }
       break;
     case ADD:
-      current_frame.vregs[instr.operand1] += current_frame.vregs[instr.operand2];
+      current_vregs[op1] += current_vregs[op2];
       break;
     case SUB:
-      current_frame.vregs[instr.operand1] -= current_frame.vregs[instr.operand2];
+      current_vregs[op1] -= current_vregs[op2];
       break;
     case MUL:
-      current_frame.vregs[instr.operand1] *= current_frame.vregs[instr.operand2];
+      current_vregs[op1] *= current_vregs[op2];
       break;
     case DIV:
-      if (current_frame.vregs[instr.operand2] != 0)
-        current_frame.vregs[instr.operand1] /= current_frame.vregs[instr.operand2];
+      if (current_vregs[op2] != 0)
+        current_vregs[op1] /= current_vregs[op2];
       break;
     case POW:
-      current_frame.vregs[instr.operand1] = pow(current_frame.vregs[instr.operand1], current_frame.vregs[instr.operand2]);
+      current_vregs[op1] = pow(current_vregs[op1], current_vregs[op2]);
       break;
     case LOAD:
-      if (instr.operand2 < string_pool.size())
-        current_frame.vregs[instr.operand1] = current_frame.variables[string_pool[instr.operand2]];
+      if (op2 < string_pool.size())
+        current_vregs[op1] = current_variables[string_pool[op2]];
       break;
     case STORE:
-      if (instr.operand2 < string_pool.size())
-        current_frame.variables[string_pool[instr.operand2]] = current_frame.vregs[instr.operand1];
+      if (op2 < string_pool.size())
+        current_variables[string_pool[op2]] = current_vregs[op1];
       break;
     case ARG:
-      if (instr.operand2 < string_pool.size())
-        pending_frame.variables[string_pool[instr.operand2]] = current_frame.vregs[instr.operand1];
+      if (op2 < string_pool.size())
+        pending_frame.variables[string_pool[op2]] = current_vregs[op1];
       break;
     case CALL:
-      if (instr.operand1 < function_pool.size()) {
-          call_stack.push({pc, instr.operand2});
+      if (op1 < function_pool.size()) {
+          call_stack.push({pc, op2});
           frames.push_back(std::move(pending_frame));
           pending_frame = Frame(); // Reset for next call
-          pc = function_pool[instr.operand1];
+          pc = function_pool[op1];
       }
       break;
     case RET:
       if (!call_stack.empty()) {
-          double result = current_frame.vregs[0];
+          double result = current_vregs[0];
           CallInfo info = call_stack.top();
           call_stack.pop();
           frames.pop_back();

@@ -1,5 +1,14 @@
 # Backend Changelog
 
+## Code Quality and Modernization
+### C++20 Upgrade
+The backend has been upgraded to the C++20 standard, leveraging modern language features for better performance and maintainability.
+
+### Refactoring
+- **Modularization**: Refactored core components in `Compiler.hpp` and `main.cpp` for improved separation of concerns.
+- **Cleanup**: Removal of redundant headers and optimized namespace usage.
+- **Type Safety**: Improved loop counters and variable type consistency.
+
 ## Compilation Process
 The Backend consumes the intermediate AST in JSON format and compiles it into a custom virtual machine bytecode (`.bfx`).
 The compilation utilizes a **Two-Pass Strategy**:

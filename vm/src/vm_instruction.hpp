@@ -8,7 +8,7 @@ enum MNEMONIC {
     SUB,
     MUL,
     DIV,
-	POW,
+		POW,
     LOAD,
     STORE,
     ARG,

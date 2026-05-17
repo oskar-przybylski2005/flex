@@ -1,22 +1,17 @@
 #include "Compiler.hpp"
-#include <cstdint>
-#include <cstdio>
 #include <fstream>
 #include <iostream>
 #include <stdexcept>
-#include <vector>
 
 using json = nlohmann::json;
 using namespace std;
-
-
 
 int main(int argc, char **argv) {
   if (argc < 2)
     return 1;
 
 	Compiler comp;
-  for (size_t i = 1; i < argc; i++) {
+  for (int i = 1; i < argc; i++) {
 		string filename = argv[i];
 
     ifstream file(filename);

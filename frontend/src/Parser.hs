@@ -1,6 +1,8 @@
 {-# LANGUAGE OverloadedStrings #-}
 module Parser (
-    parseProgram
+    parseProgram,
+    parseFn,
+    parseArg
 ) where
 
 import Data.Text (Text)
@@ -20,19 +22,19 @@ parseProgram input =
 
 parseFn :: Parser Fn
 parseFn = do
-	void $ symbol "fn"
-	name <- readSymbol
-	args <- parens (parseArg `sepBy` symbol ",") <|> return []
-	void $ symbol "="
-	body <- parseExpr
-	void $ optional $ symbol ";"
-	return $ Fn name args body
+  void $ symbol "fn"
+  name <- readSymbol
+  args <- parens (parseArg `sepBy` symbol ",") <|> return []
+  void $ symbol "="
+  body <- parseExpr
+  void $ optional $ symbol ";"
+  return $ Fn name args body
 
 parseArg :: Parser Arg
 parseArg = do
-	typeName <- readSymbol
-	argName <- readSymbol
-	return $ Arg typeName argName
+  typeName <- readSymbol
+  argName <- readSymbol
+  return $ Arg typeName argName
 
 
 

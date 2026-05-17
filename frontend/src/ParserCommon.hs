@@ -1,7 +1,7 @@
 module ParserCommon (
   ParserError(..),
-	Parser,
-	sc, lexeme, symbol, readSymbol, parens
+  Parser,
+  sc, lexeme, symbol, readSymbol, parens
 ) where
 
 import Data.Void
@@ -32,5 +32,5 @@ symbol = L.symbol sc
 
 readSymbol :: Parser Text
 readSymbol = lexeme $ T.pack <$> alphanumericSymbol
-	where 
-		alphanumericSymbol = (:) <$> letterChar <*> many (alphaNumChar <|> char '-' <|> char '_')
+  where 
+    alphanumericSymbol = (:) <$> letterChar <*> many (alphaNumChar <|> char '-' <|> char '_')

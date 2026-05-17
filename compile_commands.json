@@ -1,5 +1,228 @@
 [
   {
+    "file": "/tmp/369600-5.c",
+    "arguments": [
+      "/usr/bin/gcc",
+      "/tmp/369600-5.c",
+      "-o",
+      "/tmp/369600-6",
+      "-D__GLASGOW_HASKELL__=914",
+      "-Dlinux_BUILD_OS=1",
+      "-Dx86_64_BUILD_ARCH=1",
+      "-Dlinux_HOST_OS=1",
+      "-Dx86_64_HOST_ARCH=1",
+      "-I/home/oskar/flex/frontend/./dist-newstyle/build/x86_64-linux/ghc-9.14.1/flex-compiler-0.1.0.0/build/autogen",
+      "-I/home/oskar/flex/frontend/.",
+      "-I/home/oskar/.ghcup/ghc/9.14.1/lib/ghc-9.14.1/lib/../lib/x86_64-linux-ghc-9.14.1-6fd7/time-1.15-dedd/include",
+      "-I/home/oskar/.cabal/store/ghc-9.14.1-ade7/vector-0.13.2.0-7b06da0c5159785d62bed97548e15ed771daac449fbecbe40d7b48496f360da2/lib//include",
+      "-I/home/oskar/.cabal/store/ghc-9.14.1-ade7/primitive-0.9.1.0-3cebb24e0f1a1abfe290c31554a7acd7cb9da457aabe670104c54fa126a328a4/lib//include",
+      "-I/home/oskar/.ghcup/ghc/9.14.1/lib/ghc-9.14.1/lib/../lib/x86_64-linux-ghc-9.14.1-6fd7/bytestring-0.12.2.0-0642/include",
+      "-I/home/oskar/.ghcup/ghc/9.14.1/lib/ghc-9.14.1/lib/../lib/x86_64-linux-ghc-9.14.1-6fd7/ghc-internal-9.1401.0-933b/include",
+      "-I/home/oskar/.ghcup/ghc/9.14.1/lib/ghc-9.14.1/lib/../lib/x86_64-linux-ghc-9.14.1-6fd7/rts-1.0.3/include"
+    ],
+    "directory": "/home/oskar/flex/frontend",
+    "output": "/tmp/369600-6"
+  },
+  {
+    "file": "/tmp/ghc369712_tmp_64_0/ghc_tmp_64_1.s",
+    "arguments": [
+      "/usr/bin/gcc",
+      "-fno-PIC",
+      "-x",
+      "assembler",
+      "-c",
+      "/tmp/ghc369712_tmp_64_0/ghc_tmp_64_1.s",
+      "-o",
+      "dist-newstyle/build/x86_64-linux/ghc-9.14.1/flex-compiler-0.1.0.0/build/AST.o.tmp"
+    ],
+    "directory": "/home/oskar/flex/frontend",
+    "output": "dist-newstyle/build/x86_64-linux/ghc-9.14.1/flex-compiler-0.1.0.0/build/AST.o.tmp"
+  },
+  {
+    "file": "/tmp/ghc369712_tmp_64_0/ghc_tmp_64_3.s",
+    "arguments": [
+      "/usr/bin/gcc",
+      "-fPIC",
+      "-U__PIC__",
+      "-D__PIC__",
+      "-x",
+      "assembler",
+      "-c",
+      "/tmp/ghc369712_tmp_64_0/ghc_tmp_64_3.s",
+      "-o",
+      "dist-newstyle/build/x86_64-linux/ghc-9.14.1/flex-compiler-0.1.0.0/build/AST.dyn_o.tmp"
+    ],
+    "directory": "/home/oskar/flex/frontend",
+    "output": "dist-newstyle/build/x86_64-linux/ghc-9.14.1/flex-compiler-0.1.0.0/build/AST.dyn_o.tmp"
+  },
+  {
+    "file": "/tmp/ghc369712_tmp_64_0/ghc_tmp_65_0.s",
+    "arguments": [
+      "/usr/bin/gcc",
+      "-fno-PIC",
+      "-x",
+      "assembler",
+      "-c",
+      "/tmp/ghc369712_tmp_64_0/ghc_tmp_65_0.s",
+      "-o",
+      "dist-newstyle/build/x86_64-linux/ghc-9.14.1/flex-compiler-0.1.0.0/build/JsonEmitter.o.tmp"
+    ],
+    "directory": "/home/oskar/flex/frontend",
+    "output": "dist-newstyle/build/x86_64-linux/ghc-9.14.1/flex-compiler-0.1.0.0/build/JsonEmitter.o.tmp"
+  },
+  {
+    "file": "/tmp/ghc369712_tmp_64_0/ghc_tmp_65_2.s",
+    "arguments": [
+      "/usr/bin/gcc",
+      "-fPIC",
+      "-U__PIC__",
+      "-D__PIC__",
+      "-x",
+      "assembler",
+      "-c",
+      "/tmp/ghc369712_tmp_64_0/ghc_tmp_65_2.s",
+      "-o",
+      "dist-newstyle/build/x86_64-linux/ghc-9.14.1/flex-compiler-0.1.0.0/build/JsonEmitter.dyn_o.tmp"
+    ],
+    "directory": "/home/oskar/flex/frontend",
+    "output": "dist-newstyle/build/x86_64-linux/ghc-9.14.1/flex-compiler-0.1.0.0/build/JsonEmitter.dyn_o.tmp"
+  },
+  {
+    "file": "/tmp/ghc369712_tmp_64_0/ghc_tmp_66_0.s",
+    "arguments": [
+      "/usr/bin/gcc",
+      "-fno-PIC",
+      "-x",
+      "assembler",
+      "-c",
+      "/tmp/ghc369712_tmp_64_0/ghc_tmp_66_0.s",
+      "-o",
+      "dist-newstyle/build/x86_64-linux/ghc-9.14.1/flex-compiler-0.1.0.0/build/ParserCommon.o.tmp"
+    ],
+    "directory": "/home/oskar/flex/frontend",
+    "output": "dist-newstyle/build/x86_64-linux/ghc-9.14.1/flex-compiler-0.1.0.0/build/ParserCommon.o.tmp"
+  },
+  {
+    "file": "/tmp/ghc369712_tmp_64_0/ghc_tmp_66_2.s",
+    "arguments": [
+      "/usr/bin/gcc",
+      "-fPIC",
+      "-U__PIC__",
+      "-D__PIC__",
+      "-x",
+      "assembler",
+      "-c",
+      "/tmp/ghc369712_tmp_64_0/ghc_tmp_66_2.s",
+      "-o",
+      "dist-newstyle/build/x86_64-linux/ghc-9.14.1/flex-compiler-0.1.0.0/build/ParserCommon.dyn_o.tmp"
+    ],
+    "directory": "/home/oskar/flex/frontend",
+    "output": "dist-newstyle/build/x86_64-linux/ghc-9.14.1/flex-compiler-0.1.0.0/build/ParserCommon.dyn_o.tmp"
+  },
+  {
+    "file": "/tmp/ghc369712_tmp_64_0/ghc_tmp_67_0.s",
+    "arguments": [
+      "/usr/bin/gcc",
+      "-fno-PIC",
+      "-x",
+      "assembler",
+      "-c",
+      "/tmp/ghc369712_tmp_64_0/ghc_tmp_67_0.s",
+      "-o",
+      "dist-newstyle/build/x86_64-linux/ghc-9.14.1/flex-compiler-0.1.0.0/build/ParserExpr.o.tmp"
+    ],
+    "directory": "/home/oskar/flex/frontend",
+    "output": "dist-newstyle/build/x86_64-linux/ghc-9.14.1/flex-compiler-0.1.0.0/build/ParserExpr.o.tmp"
+  },
+  {
+    "file": "/tmp/ghc369712_tmp_64_0/ghc_tmp_67_2.s",
+    "arguments": [
+      "/usr/bin/gcc",
+      "-fPIC",
+      "-U__PIC__",
+      "-D__PIC__",
+      "-x",
+      "assembler",
+      "-c",
+      "/tmp/ghc369712_tmp_64_0/ghc_tmp_67_2.s",
+      "-o",
+      "dist-newstyle/build/x86_64-linux/ghc-9.14.1/flex-compiler-0.1.0.0/build/ParserExpr.dyn_o.tmp"
+    ],
+    "directory": "/home/oskar/flex/frontend",
+    "output": "dist-newstyle/build/x86_64-linux/ghc-9.14.1/flex-compiler-0.1.0.0/build/ParserExpr.dyn_o.tmp"
+  },
+  {
+    "file": "/tmp/ghc369712_tmp_64_0/ghc_tmp_68_0.s",
+    "arguments": [
+      "/usr/bin/gcc",
+      "-fno-PIC",
+      "-x",
+      "assembler",
+      "-c",
+      "/tmp/ghc369712_tmp_64_0/ghc_tmp_68_0.s",
+      "-o",
+      "dist-newstyle/build/x86_64-linux/ghc-9.14.1/flex-compiler-0.1.0.0/build/Parser.o.tmp"
+    ],
+    "directory": "/home/oskar/flex/frontend",
+    "output": "dist-newstyle/build/x86_64-linux/ghc-9.14.1/flex-compiler-0.1.0.0/build/Parser.o.tmp"
+  },
+  {
+    "file": "/tmp/ghc369712_tmp_64_0/ghc_tmp_68_2.s",
+    "arguments": [
+      "/usr/bin/gcc",
+      "-fPIC",
+      "-U__PIC__",
+      "-D__PIC__",
+      "-x",
+      "assembler",
+      "-c",
+      "/tmp/ghc369712_tmp_64_0/ghc_tmp_68_2.s",
+      "-o",
+      "dist-newstyle/build/x86_64-linux/ghc-9.14.1/flex-compiler-0.1.0.0/build/Parser.dyn_o.tmp"
+    ],
+    "directory": "/home/oskar/flex/frontend",
+    "output": "dist-newstyle/build/x86_64-linux/ghc-9.14.1/flex-compiler-0.1.0.0/build/Parser.dyn_o.tmp"
+  },
+  {
+    "file": "/tmp/369966-5.c",
+    "arguments": [
+      "/usr/bin/gcc",
+      "/tmp/369966-5.c",
+      "-o",
+      "/tmp/369966-6",
+      "-D__GLASGOW_HASKELL__=914",
+      "-Dlinux_BUILD_OS=1",
+      "-Dx86_64_BUILD_ARCH=1",
+      "-Dlinux_HOST_OS=1",
+      "-Dx86_64_HOST_ARCH=1",
+      "-I/home/oskar/flex/frontend/./dist-newstyle/build/x86_64-linux/ghc-9.14.1/flex-compiler-0.1.0.0/x/flex-compiler/build/autogen",
+      "-I/home/oskar/flex/frontend/.",
+      "-I/home/oskar/.ghcup/ghc/9.14.1/lib/ghc-9.14.1/lib/../lib/x86_64-linux-ghc-9.14.1-6fd7/time-1.15-dedd/include",
+      "-I/home/oskar/.cabal/store/ghc-9.14.1-ade7/vector-0.13.2.0-7b06da0c5159785d62bed97548e15ed771daac449fbecbe40d7b48496f360da2/lib//include",
+      "-I/home/oskar/.cabal/store/ghc-9.14.1-ade7/primitive-0.9.1.0-3cebb24e0f1a1abfe290c31554a7acd7cb9da457aabe670104c54fa126a328a4/lib//include",
+      "-I/home/oskar/.ghcup/ghc/9.14.1/lib/ghc-9.14.1/lib/../lib/x86_64-linux-ghc-9.14.1-6fd7/bytestring-0.12.2.0-0642/include",
+      "-I/home/oskar/.ghcup/ghc/9.14.1/lib/ghc-9.14.1/lib/../lib/x86_64-linux-ghc-9.14.1-6fd7/ghc-internal-9.1401.0-933b/include",
+      "-I/home/oskar/.ghcup/ghc/9.14.1/lib/ghc-9.14.1/lib/../lib/x86_64-linux-ghc-9.14.1-6fd7/rts-1.0.3/include"
+    ],
+    "directory": "/home/oskar/flex/frontend",
+    "output": "/tmp/369966-6"
+  },
+  {
+    "file": "/tmp/ghc370078_tmp_65_0/ghc_tmp_65_1.s",
+    "arguments": [
+      "/usr/bin/gcc",
+      "-fno-PIC",
+      "-x",
+      "assembler",
+      "-c",
+      "/tmp/ghc370078_tmp_65_0/ghc_tmp_65_1.s",
+      "-o",
+      "dist-newstyle/build/x86_64-linux/ghc-9.14.1/flex-compiler-0.1.0.0/x/flex-compiler/build/flex-compiler/flex-compiler-tmp/Main.o.tmp"
+    ],
+    "directory": "/home/oskar/flex/frontend",
+    "output": "dist-newstyle/build/x86_64-linux/ghc-9.14.1/flex-compiler-0.1.0.0/x/flex-compiler/build/flex-compiler/flex-compiler-tmp/Main.o.tmp"
+  },
+  {
     "file": "src/main.cpp",
     "arguments": [
       "/usr/bin/clang++",
@@ -20,7 +243,7 @@
     "file": "src/main.cpp",
     "arguments": [
       "/usr/bin/clang++",
-      "-std=c++17",
+      "-std=c++20",
       "-Wall",
       "-Wextra",
       "-Isrc",

@@ -7,7 +7,6 @@
 #include <cstdint>
 #include <cstdio>
 #include <fstream>
-#include <iostream>
 #include <stdexcept>
 #include <string>
 #include <unordered_set>
@@ -53,8 +52,6 @@ private:
     uint8_t id;
     uint32_t entry_point;
   };
-
-  uint8_t next_fn_id = 0;
 
 	// semantic analysis data
   unordered_map<string, FnSig> fn_sigs;

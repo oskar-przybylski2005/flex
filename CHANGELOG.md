@@ -1,5 +1,11 @@
 # Flex Language Changelog
 
+## Recent Updates (Tests & Code Quality)
+- **Frontend**: Robust test suite with 20+ cases (Hspec); fixed `^` operator associativity.
+- **VM/Backend**: Upgraded to C++20 and refactored for performance and modularity.
+- **Unified Tooling**: New `make test` command in the root Makefile.
+- **Quality**: Exhaustive cleanup of unused code and standardized formatting across the repository.
+
 ## Language Specification
 Flex is a lightweight, expression-oriented programming language designed for high-performance numeric computations.
 

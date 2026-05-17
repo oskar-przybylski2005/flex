@@ -1,5 +1,14 @@
 # Virtual Machine (VM) Changelog
 
+## Configuration and Execution Quality
+### Centralized Configuration
+Introduced a `Config` structure and global object in `structs.hpp` to manage runtime flags like `--init` and `--debug`.
+
+### C++20 and Optimization
+- **Modern Standards**: Upgraded to C++20.
+- **Local Optimization**: The execution loop now utilizes local references for registers and variables, reducing lookup overhead.
+- **Robust CLI**: Enhanced CLI argument parsing with better error reporting for invalid options.
+
 ## Runtime Environment
 The Flex VM is a register-based execution engine designed to process `.bfx` bytecode. 
 - **Call Frames**: Execution is scoped within `Frame` objects, each containing its own 256 virtual registers (`vregs`) and local variables hashmap (`variables`). The VM manages a stack of these active frames.
