@@ -25,10 +25,16 @@ parseFn = do
   void $ symbol "fn"
   name <- readSymbol
   args <- parens (parseArg `sepBy` symbol ",") <|> return []
+
+  tpOpt <- optional (symbol ":" *> readSymbol)
+  let tp = case tpOpt of
+        Just t  -> t
+        Nothing -> "void"
+
   void $ symbol "="
   body <- parseExpr
   void $ optional $ symbol ";"
-  return $ Fn name args body
+  return $ Fn name args tp body
 
 parseArg :: Parser Arg
 parseArg = do
@@ -39,3 +45,4 @@ parseArg = do
 
 
 
+ 

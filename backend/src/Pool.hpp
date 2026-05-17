@@ -25,6 +25,16 @@ public:
 		return pool;
 	}
 
+  uint8_t get_placeholder(T val) {
+    uint8_t id = pool.size();
+    pool.push_back(val);
+    return id;
+  }
+
+  void update(uint8_t id, T val) {
+    pool[id] = val;
+  }
+
 private:
   vector<T> pool;
   unordered_map<T, uint8_t> val_to_id;

@@ -14,6 +14,17 @@ enum MNEMONIC {
     ARG,
     CALL,
     RET,
+    LESS,
+    MORE,
+    LEQ,
+    MOQ,
+    EQ,
+    NEQ,
+    OR,
+    AND,
+    JMPT,
+    JMPF,
+    JMP,
     INVALID
 };
 

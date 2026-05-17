@@ -10,24 +10,28 @@ int main(int argc, char **argv) {
   if (argc < 2)
     return 1;
 
-	Compiler comp;
-  for (int i = 1; i < argc; i++) {
-		string filename = argv[i];
+  try {
+    Compiler comp;
+    for (int i = 1; i < argc; i++) {
+      string filename = argv[i];
 
-    ifstream file(filename);
-    if (!file.is_open()) {
-      cerr << "Cannot open file: " << filename << "\n";
-      return 1;
+      ifstream file(filename);
+      if (!file.is_open()) {
+        cerr << "Cannot open file: " << filename << "\n";
+        return 1;
+      }
+
+      comp.load(file, filename);
     }
 
-		comp.load(file,filename);
+    if (!comp.loaded_main())
+      throw runtime_error("No main definition was loaded!");
+
+    comp.save_to_file();
+  } catch (const exception &e) {
+    cerr << e.what() << endl;
+    return 1;
   }
-
-  if (!comp.loaded_main())
-    throw runtime_error("No main definition was loaded!");
-
-
-	comp.save_to_file();
 
   return 0;
 }

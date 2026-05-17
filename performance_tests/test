@@ -1,0 +1,30 @@
+#!/bin/bash
+GREEN='\033[0;32m'
+NC='\033[0m'
+
+echo -e "${GREEN}Starting Performance Benchmarks (Fibonacci 40)${NC}\n"
+
+benchmark() {
+    local label=$1
+    local cmd=$2
+    echo "--- $label ---"
+    time $cmd
+    echo ""
+}
+
+# C
+gcc -O3 performance_tests/fib.c -o performance_tests/fib_c && benchmark "C (gcc -O3)" "./performance_tests/fib_c"
+
+# C++
+g++ -O3 performance_tests/fib.cpp -o performance_tests/fib_cpp && benchmark "C++ (g++ -O3)" "./performance_tests/fib_cpp"
+
+# Node
+benchmark "JavaScript (Node)" "node performance_tests/fib.js"
+
+# Python
+benchmark "Python3" "python3 performance_tests/fib.py"
+
+# Flex
+benchmark "Flex VM" "./vm/dist/flex-vm out.bfx"
+
+rm -f performance_tests/fib_c performance_tests/fib_cpp

@@ -36,7 +36,7 @@ void parse_config(int argc,char** argv) {
 
 int main(int argc, char **argv) {
   if (argc < 2) {
-    cerr << "Usage: " << argv[0] << " <binary.bfx> [--debug] [--init <val>]"
+    cerr << "Usage: " << argv[0] << " <binary.bfx> [--init <val>]"
          << endl;
     return 1;
   }
@@ -46,17 +46,7 @@ int main(int argc, char **argv) {
   try {
     VM vm;
     vm.load(argv[1]);
-
-    if (global_config.debugger) {
-#ifdef DEBUGGER
-      Debugger dbg(vm, argv[1]);
-      dbg.run();
-#else
-      cerr << "vm was compiled without debugger support" << endl;
-#endif
-    } else {
-      vm.run();
-    }
+    vm.run();
   } catch (const std::exception &e) {
     cerr << "VM Error: " << e.what() << endl;
     return 1;

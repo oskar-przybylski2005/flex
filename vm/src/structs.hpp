@@ -1,22 +1,24 @@
 #pragma once
+#include "Value.hpp"
 #include <cstdint>
-#include <string>
-#include <unordered_map>
-#include <vector>
 
 using namespace std;
 
 struct Config {
-  int init_value = 0.0;
+  double init_value = 0.0;
   bool debugger = false;
 };
 
 struct Frame {
-    vector<double> vregs;
-    unordered_map<string, double> variables;
+    Value vregs[32];
+    Value locals[32];
 
-    Frame() : vregs(256, 0.0) {}
+    Frame() {
+        // No need to zero-initialize everything if we're careful, 
+        // but for safety we can, or just let it be.
+    }
 };
+
 
 struct CallInfo {
     size_t return_pc;

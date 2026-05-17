@@ -17,16 +17,37 @@ import ParserCommon
 import Control.Monad (void)
 
 parseExpr :: Parser Expr
-parseExpr = makeExprParser term table
+parseExpr = do
+    e <- makeExprParser term table
+    (do
+        void $ symbol "?"
+        trueBranch <- parseExpr
+        void $ symbol ":"
+        falseBranch <- parseExpr
+        return $ EIf e trueBranch (Just falseBranch)
+     ) <|> return e
 
 term :: Parser Expr
 term = parens parseExpr 
    <|> parseBlock
+   <|> parseIf
+   <|> try (lexeme (EBool True <$ symbol "true"))
+   <|> try (lexeme (EBool False <$ symbol "false"))
    <|> lexeme (ENum <$> number)
    <|> try parseCall
    <|> EVar <$> readSymbol
   where
     number = try L.float <|> L.decimal
+
+parseIf :: Parser Expr
+parseIf = do
+    void $ symbol "if"
+    cond <- parens parseExpr
+    trueBlock <- parseBlock
+    falseBlock <- optional $ do
+        void $ symbol "else"
+        try parseIf <|> parseBlock
+    return $ EIf cond trueBlock falseBlock
 
 parseCall :: Parser Expr
 parseCall = do
@@ -37,17 +58,23 @@ parseCall = do
 parseBlock :: Parser Expr
 parseBlock = do
     void $ symbol "{"
-    stmts <- many parseStmt
-    res <- parseExpr
+    items <- parseItem `sepEndBy` optional (symbol ";")
     void $ symbol "}"
-    return $ EBlock stmts res
+    case reverse items of
+      [] -> return $ EBlock [] Nothing
+      (Right e : rest) -> return $ EBlock (map toStmt (reverse rest)) (Just e)
+      (Left s : rest) -> return $ EBlock (map toStmt (reverse rest) ++ [s]) Nothing
+  where
+    parseItem = (Left <$> try parseStmt) <|> (Right <$> parseExpr)
+    toStmt (Left s) = s
+    toStmt (Right e) = SExpr e
 
 parseStmt :: Parser Stmt
 parseStmt = (
   try varDef <|> 
   try varDec <|> 
   try varRedef
-  ) <* optional (symbol ";")
+  )
   where
     varDef = do
       t <- readSymbol
@@ -69,6 +96,16 @@ table =
   , [ binary "+" (EBinOp Add)
     , binary "-" (EBinOp Sub)
     ]
+  , [ binary "<=" (EBinOp Leq)
+    , binary ">=" (EBinOp Moq)
+    , binary "<"  (EBinOp Less)
+    , binary ">"  (EBinOp More)
+    ]
+  , [ binary "==" (EBinOp Eq)
+    , binary "!=" (EBinOp Neq)
+    ]
+  , [ binary "&&" (EBinOp And) ]
+  , [ binary "||" (EBinOp Or) ]
   ]
 
 binary :: Text -> (Expr -> Expr -> Expr) -> Operator Parser Expr

@@ -25,11 +25,10 @@ public:
     if (!file.is_open())
       throw runtime_error("Could not open binary file: " + filename);
 
-    uint32_t main_pc, code_offset, func_pool_offset, string_pool_offset, const_pool_offset;
+    uint32_t main_pc, code_offset, func_pool_offset, const_pool_offset;
     file.read(reinterpret_cast<char *>(&main_pc), sizeof(uint32_t));
     file.read(reinterpret_cast<char *>(&code_offset), sizeof(uint32_t));
     file.read(reinterpret_cast<char *>(&func_pool_offset), sizeof(uint32_t));
-    file.read(reinterpret_cast<char *>(&string_pool_offset), sizeof(uint32_t));
     file.read(reinterpret_cast<char *>(&const_pool_offset), sizeof(uint32_t));
 
     // Instructions
@@ -51,26 +50,22 @@ public:
     function_pool.resize(num_funcs);
     file.read(reinterpret_cast<char *>(function_pool.data()), num_funcs * sizeof(uint32_t));
 
-    // String Pool
-    file.seekg(string_pool_offset);
-    string_pool.clear();
-    string current_string;
-    char ch;
-    while (file.tellg() < const_pool_offset && file.get(ch)) {
-      if (ch == '\0') {
-        string_pool.push_back(current_string);
-        current_string.clear();
-      } else {
-        current_string += ch;
-      }
-    }
-
     // Constant Pool
     file.seekg(const_pool_offset);
     constant_pool.clear();
-    double d;
-    while (file.read(reinterpret_cast<char *>(&d), sizeof(double))) {
-      constant_pool.push_back(d);
+    uint8_t type_tag;
+    while (file.read(reinterpret_cast<char *>(&type_tag), 1)) {
+      Value v;
+      v.type = (Type)type_tag;
+      if (v.type == Type::NUM) {
+          file.read(reinterpret_cast<char *>(&v.data.num), sizeof(double));
+      } else {
+          uint8_t b;
+          file.read(reinterpret_cast<char *>(&b), 1);
+          v.data.b = (b != 0);
+          file.seekg(7, ios::cur); // Skip padding
+      }
+      constant_pool.push_back(v);
     }
 
     // Start at main
@@ -87,23 +82,26 @@ public:
   double run() {
     cout << "[VM] Loaded " << instructions.size() << " instructions." << endl;
     cout << "[VM] Loaded " << function_pool.size() << " functions." << endl;
-    cout << "[VM] Loaded " << string_pool.size() << " symbols." << endl;
     cout << "[VM] Loaded " << constant_pool.size() << " constants." << endl;
     cout << "[VM] Starting execution..." << endl;
 
-    frames.back().variables["init"] = global_config.init_value;
+    frames.back().locals[0] = Value(global_config.init_value);
 
     while (!is_finished()) {
       step();
     }
-    cout << "[VM] Result (r0): " << frames.back().vregs[0] << endl;
-    return frames.back().vregs[0];
+    if (frames.back().vregs[0].type == Type::NUM) {
+        cout << "[VM] Result (r0): " << frames.back().vregs[0].data.num << endl;
+        return frames.back().vregs[0].data.num;
+    } else {
+        cout << "[VM] Result (r0): " << (frames.back().vregs[0].data.b ? "true" : "false") << endl;
+        return frames.back().vregs[0].data.b ? 1.0 : 0.0;
+    }
   }
 
 private:
   vector<vm_instruction> instructions;
-  vector<string> string_pool;
-  vector<double> constant_pool;
+  vector<Value> constant_pool;
   vector<uint32_t> function_pool;
   
   vector<Frame> frames;
@@ -115,63 +113,99 @@ private:
 
   void execute(vm_instruction instr) {
 		Frame& current_frame = frames.back();
-		vector<double>& current_vregs = current_frame.vregs;
-		unordered_map<string, double>& current_variables = current_frame.variables;
 		uint8_t op1 = instr.operand1;
 		uint8_t op2 = instr.operand2;
 
     switch (instr.mnemonic) {
     case MOV:
-      if (op2 < constant_pool.size()) {
-        current_vregs[op1] = constant_pool[op2];
-      }
+      current_frame.vregs[op1] = constant_pool[op2];
       break;
     case ADD:
-      current_vregs[op1] += current_vregs[op2];
+      current_frame.vregs[op1].data.num += current_frame.vregs[op2].data.num;
       break;
     case SUB:
-      current_vregs[op1] -= current_vregs[op2];
+      current_frame.vregs[op1].data.num -= current_frame.vregs[op2].data.num;
       break;
     case MUL:
-      current_vregs[op1] *= current_vregs[op2];
+      current_frame.vregs[op1].data.num *= current_frame.vregs[op2].data.num;
       break;
     case DIV:
-      if (current_vregs[op2] != 0)
-        current_vregs[op1] /= current_vregs[op2];
+      if (current_frame.vregs[op2].data.num != 0)
+        current_frame.vregs[op1].data.num /= current_frame.vregs[op2].data.num;
       break;
     case POW:
-      current_vregs[op1] = pow(current_vregs[op1], current_vregs[op2]);
+      current_frame.vregs[op1].data.num = pow(current_frame.vregs[op1].data.num, current_frame.vregs[op2].data.num);
+      break;
+    case LESS:
+      current_frame.vregs[op1] = Value(current_frame.vregs[op1].data.num < current_frame.vregs[op2].data.num);
+      break;
+    case MORE:
+      current_frame.vregs[op1] = Value(current_frame.vregs[op1].data.num > current_frame.vregs[op2].data.num);
+      break;
+    case LEQ:
+      current_frame.vregs[op1] = Value(current_frame.vregs[op1].data.num <= current_frame.vregs[op2].data.num);
+      break;
+    case MOQ:
+      current_frame.vregs[op1] = Value(current_frame.vregs[op1].data.num >= current_frame.vregs[op2].data.num);
+      break;
+    case EQ:
+      if (current_frame.vregs[op1].type == Type::NUM)
+          current_frame.vregs[op1] = Value(current_frame.vregs[op1].data.num == current_frame.vregs[op2].data.num);
+      else
+          current_frame.vregs[op1] = Value(current_frame.vregs[op1].data.b == current_frame.vregs[op2].data.b);
+      break;
+    case NEQ:
+      if (current_frame.vregs[op1].type == Type::NUM)
+          current_frame.vregs[op1] = Value(current_frame.vregs[op1].data.num != current_frame.vregs[op2].data.num);
+      else
+          current_frame.vregs[op1] = Value(current_frame.vregs[op1].data.b != current_frame.vregs[op2].data.b);
+      break;
+    case OR:
+      current_frame.vregs[op1] = Value(current_frame.vregs[op1].data.b || current_frame.vregs[op2].data.b);
+      break;
+    case AND:
+      current_frame.vregs[op1] = Value(current_frame.vregs[op1].data.b && current_frame.vregs[op2].data.b);
+      break;
+    case JMPT:
+      if (current_frame.vregs[op1].data.b) {
+          pc = (size_t)constant_pool[op2].data.num;
+      }
+      break;
+    case JMPF:
+      if (!current_frame.vregs[op1].data.b) {
+          pc = (size_t)constant_pool[op2].data.num;
+      }
+      break;
+    case JMP:
+      pc = (size_t)constant_pool[op2].data.num;
       break;
     case LOAD:
-      if (op2 < string_pool.size())
-        current_vregs[op1] = current_variables[string_pool[op2]];
+      current_frame.vregs[op1] = current_frame.locals[op2];
       break;
     case STORE:
-      if (op2 < string_pool.size())
-        current_variables[string_pool[op2]] = current_vregs[op1];
+      current_frame.locals[op1] = current_frame.vregs[op2];
       break;
     case ARG:
-      if (op2 < string_pool.size())
-        pending_frame.variables[string_pool[op2]] = current_vregs[op1];
+      pending_frame.locals[op2] = current_frame.vregs[op1];
       break;
     case CALL:
       if (op1 < function_pool.size()) {
           call_stack.push({pc, op2});
-          frames.push_back(std::move(pending_frame));
-          pending_frame = Frame(); // Reset for next call
+          frames.push_back(pending_frame); // Direct copy of the struct (small enough)
+          pending_frame = Frame(); 
           pc = function_pool[op1];
       }
       break;
     case RET:
       if (!call_stack.empty()) {
-          double result = current_vregs[0];
+          Value result = current_frame.vregs[0];
           CallInfo info = call_stack.top();
           call_stack.pop();
           frames.pop_back();
           frames.back().vregs[info.target_reg] = result;
           pc = info.return_pc;
       } else {
-          pc = instructions.size(); // End execution if main returns
+          pc = instructions.size(); 
       }
       break;
     default:

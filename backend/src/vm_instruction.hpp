@@ -15,8 +15,33 @@ enum MNEMONIC {
   ARG,
   CALL,
   RET,
+  LESS,
+  MORE,
+  LEQ,
+  MOQ,
+  EQ,
+  NEQ,
+  OR,
+  AND,
+  JMPT,
+  JMPF,
+  JMP,
 	INVALID
 };
+
+enum Type {
+    NUM,
+    BOOL,
+    VOID,
+    UNKNOWN,
+};
+
+NLOHMANN_JSON_SERIALIZE_ENUM( Type, {
+    {UNKNOWN, nullptr},
+    {NUM, "num"},
+    {BOOL, "bool"},
+    {VOID, "void"},
+});
 
 NLOHMANN_JSON_SERIALIZE_ENUM( MNEMONIC, {
     {INVALID, nullptr},
@@ -30,7 +55,18 @@ NLOHMANN_JSON_SERIALIZE_ENUM( MNEMONIC, {
 		{STORE, "Store"},
     {ARG, "ARG"},
     {CALL, "CALL"},
-    {RET, "RET"}
+    {RET, "RET"},
+    {LESS, "Less"},
+    {MORE, "More"},
+    {LEQ, "Leq"},
+    {MOQ, "Moq"},
+    {EQ, "Eq"},
+    {NEQ, "Neq"},
+    {OR, "Or"},
+    {AND, "And"},
+    {JMPT, "JMPT"},
+    {JMPF, "JMPF"},
+    {JMP, "JMP"}
 })
 
 typedef struct {

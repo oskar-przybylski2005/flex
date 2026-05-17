@@ -1,48 +1,28 @@
 # Virtual Machine (VM) Changelog
 
-## Configuration and Execution Quality
-### Centralized Configuration
-Introduced a `Config` structure and global object in `structs.hpp` to manage runtime flags like `--init` and `--debug`.
+## Performance & Architecture
+### Zero-Allocation Stack Frames
+The VM has moved to a high-performance stack model where each `Frame` is a fixed-size, contiguous block of memory.
+- **Heap-Free Execution**: No dynamic memory allocation (`new`/`vector`) occurs during function calls or recursion.
+- **Fixed Layout**: Each frame contains 32 registers (`vregs`) and 32 local variable slots (`locals`) as pre-allocated arrays.
 
-### C++20 and Optimization
-- **Modern Standards**: Upgraded to C++20.
-- **Local Optimization**: The execution loop now utilizes local references for registers and variables, reducing lookup overhead.
-- **Robust CLI**: Enhanced CLI argument parsing with better error reporting for invalid options.
+### Index-Based Runtime
+The VM has been stripped of its reliance on strings for execution.
+- **Symbol Removal**: Local variables are now accessed via direct numeric indices, eliminating expensive hashmap lookups.
+- **Binary Speed**: The loader has been simplified to only process instructions, function offsets, and constants.
 
-## Runtime Environment
-The Flex VM is a register-based execution engine designed to process `.bfx` bytecode. 
-- **Call Frames**: Execution is scoped within `Frame` objects, each containing its own 256 virtual registers (`vregs`) and local variables hashmap (`variables`). The VM manages a stack of these active frames.
-- **Function Pool**: Fast O(1) function invocation is supported via a pre-loaded table mapping sequential function IDs to instruction offsets.
+## Instruction Set Architecture (ISA)
+### Control Flow Instructions
+- **`JMPT rX, Idx`**: Jump to the constant address `Idx` if register `rX` is true.
+- **`JMPF rX, Idx`**: Jump if false.
+- **`JMP Idx`**: Unconditional jump.
+Note: All jump targets are now stored in the **Constant Pool** for efficient retrieval.
 
-## Execution Model
-The VM follows a standard Fetch-Decode-Execute cycle:
-1. **Fetch**: Reads the 3-byte instruction pointed to by the Program Counter (PC).
-2. **Decode**: Extracts the mnemonic and operands.
-3. **Execute**: Performs the operation (arithmetic, memory access, or control flow).
+### Operator Support
+- Full runtime support for comparison (`LESS`, `MORE`, `LEQ`, `MOQ`), equality (`EQ`, `NEQ`), and boolean logic (`OR`, `AND`).
+- Type-safe equality checking (ensuring `num` and `bool` comparisons use appropriate union members).
 
-### Function Calling Convention ("Pre-filled Frames")
-The VM implements an optimized calling convention:
-- **`ARG` Instruction**: Evaluates arguments and pushes them into a `pending_frame`'s variable map under the designated argument name.
-- **`CALL` Instruction**: Pushes the current PC and return target register to the `call_stack`, activates the `pending_frame` as the new execution context, and jumps to the target function's offset (resolved directly from the Function Pool).
-- **`RET` Instruction**: Retrieves the return value from `r0` of the current frame, discards the frame, and writes the value to the caller's target register before restoring the PC.
-
-## Initialization
-The VM automatically seeks the explicit `main` entry point defined in the `.bfx` header to begin execution. The user can pass an initial argument to the `main` function using the `--init <val>` flag.
-
-## Debugger Support
-The VM includes an integrated interactive debugger based on the `ncurses` library.
-### Compilation
-To enable the debugger, the VM must be compiled with the `DEBUGGER=1` flag:
-```bash
-make -C vm DEBUGGER=1
-```
-### Usage
-To start the VM in interactive mode, use the `--debug` flag:
-```bash
-./flex-vm <program.bfx> --debug
-```
-The debugger provides a real-time view of:
-- **Registers**: Current values of `r0`-`r255`.
-- **Variables**: State of the internal symbol hashmap.
-- **Disassembly**: Human-readable assembly instructions with resolved constants and symbols.
-- **Step Execution**: Single-instruction stepping via keyboard input.
+## Tooling & Build System
+- **Optimization**: The default build now uses `-O3` optimization level for maximum performance.
+- **Simplification**: Removed ncurses-based debugger and associated code to focus on a lean, high-speed execution engine.
+- **Binary Format**: Updated to a 4-offset header (main_pc, code, functions, constants).
