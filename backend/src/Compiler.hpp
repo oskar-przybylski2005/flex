@@ -47,8 +47,8 @@ public:
 private:
   struct FnSig {
     string name;
-    vector<pair<string, Type>> args;
-    unordered_map<string, uint8_t> arg_indices;
+    vector<pair<string, Type>> args; // for type analysis
+    unordered_map<string, uint8_t> arg_indices; 
     Type ret_type;
     string filename;
     uint8_t id;
@@ -56,7 +56,9 @@ private:
   };
 
   // semantic analysis data
+  //  global data
   unordered_map<string, FnSig> fn_sigs;
+  //  function scope data
   unordered_map<string, Type> var_types;
   unordered_map<string, uint8_t> local_vars;
   uint8_t next_local_idx = 0;
@@ -103,14 +105,15 @@ private:
       }
       Type arg_type = args[0][0];
       string arg_name = args[0][1];
-      if (arg_type != NUM || arg_name != "init") {
+      if (arg_type != NUM || arg_name != "init" || ret_type != NUM) {
         error_provider.general_error(
             "Function 'main' must have signature: 'fn main(num init): num'");
       }
     }
 
     uint8_t id = function_pool.size();
-    function_pool.push_back(0); // Placeholder
+    function_pool.push_back(0); // Placeholder for function offset (entry point)
+                                // will be filled while compiling funciton body
     fn_sigs[name] = {name, typed_args, arg_indices, ret_type, filename, id, 0};
   }
 
@@ -123,6 +126,7 @@ private:
     fn_sigs[name].entry_point = entry_point;
     function_pool[fn_sigs[name].id] = entry_point;
 
+    // preparing env
     var_types.clear();
     local_vars.clear();
     next_local_idx = 0;
@@ -135,6 +139,7 @@ private:
     Type ret_type = compile_expr(body, 0);
     Type expected_ret_type = fn_sigs[name].ret_type;
 
+    // ret type validation
     if (expected_ret_type == VOID) {
       if (ret_type != VOID) {
         error_provider.general_error(
